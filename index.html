@@ -1335,6 +1335,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       dispositivo: innerWidth < 768 ? 'Teléfono' : 'Computadora', pagina: location.href.split('#')[0]
     };
     var url = window.PAP && window.PAP.sheetUrl;
+    try { fetch('/api/contacto', { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.assign({ landing: 'Puerta a Puerta' }, data)) }).catch(function () {}); } catch (e) {}
     if (url) { try { fetch(url, { method: 'POST', mode: 'no-cors', keepalive: true, headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(data) }).catch(function () {}); } catch (e) {} }
     try { window.dataLayer = window.dataLayer || []; window.dataLayer.push({ event: 'generate_lead', form_name: 'puerta_a_puerta', asesor: ADV.n, user_data: { email: correo.toLowerCase() } }); } catch (e) {}
     try { if (typeof window.fbq === 'function') window.fbq('track', 'Lead', { content_name: 'Puerta a puerta', content_category: 'Envío China Venezuela', value: calc.has ? Math.round(calc.total) : 0, currency: 'USD' }); } catch (e) {}
