@@ -1,4 +1,5 @@
-// Turno de asesores para la landing de Puerta a Puerta.
+// Turno de asesores compartido por las landings de Brian Importa
+// (página principal, Puerta a Puerta y carros).
 // Cada llamada suma 1 a un contador compartido (Upstash Redis) y devuelve
 // el asesor que toca, en este orden: Yurelith, Martín, Jean, Christian.
 // Si el contador no está conectado, responde 503 y la landing usa un asesor al azar.
@@ -10,7 +11,7 @@ const ASESORES = [
   { n: 'Christian', tel: '584144974176' }
 ];
 
-const CLAVE = 'brian:puerta-a-puerta:turno';
+const CLAVE = 'brian:landings:turno';
 
 module.exports = async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
