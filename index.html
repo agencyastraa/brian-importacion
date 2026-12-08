@@ -32,7 +32,6 @@ fbq('track', 'PageView');
 <!-- Ajustes: dirección de la hoja de Google y conversión de Google Ads -->
 <script>
 window.PAP = {
-  sheetUrl: '',          /* URL de la aplicación web de Apps Script que guarda cada cliente en la hoja */
   googleAdsId: '',       /* ejemplo: AW-123456789 */
   googleAdsLabel: ''     /* etiqueta de la conversión "Cliente potencial" en Google Ads */
 };
@@ -1327,16 +1326,24 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     btn.disabled = true;
     pedirTurno().then(function (a) { ADV = a; enviar(nm, correo, btn); });
   });
+  var LEAD_ID = '';
+  function guardar(obj) {
+    try { fetch('/api/contacto', { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(obj) }).catch(function () {}); } catch (e) {}
+  }
+  function detalle() {
+    if (!calc.has) return 'Sin cálculo de carga';
+    return 'Carga: ' + calc.rows.map(function (r) { return r.name + ' ' + m3(r.bill); }).join('; ') + '. Se cobra ' + m3(calc.bill) + (calc.kg ? ' (' + fmt(calc.kg, 0) + ' kg)' : '') + '. Total aproximado: ' + money(calc.total);
+  }
   function enviar(nm, correo, btn) {
+    LEAD_ID = Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
     var data = {
+      id: LEAD_ID, servicio: 'Puerta a puerta', detalle: detalle(),
       nombre: nm, correo: correo, asesor: ADV.n, telefono_asesor: '+' + ADV.tel,
       metros_cubicos: calc.has ? +calc.vol.toFixed(3) : '', peso_kg: calc.kg || '', se_cobra: calc.has ? +calc.bill.toFixed(3) : '', monto_aproximado: calc.has ? Math.round(calc.total) : '',
       origen: origin(), campana: QS.utm_campaign || '', palabra_clave: QS.utm_term || '', anuncio: QS.utm_content || '',
       dispositivo: innerWidth < 768 ? 'Teléfono' : 'Computadora', pagina: location.href.split('#')[0]
     };
-    var url = window.PAP && window.PAP.sheetUrl;
-    try { fetch('/api/contacto', { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.assign({ landing: 'Puerta a Puerta' }, data)) }).catch(function () {}); } catch (e) {}
-    if (url) { try { fetch(url, { method: 'POST', mode: 'no-cors', keepalive: true, headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(data) }).catch(function () {}); } catch (e) {} }
+    guardar(data);
     try { window.dataLayer = window.dataLayer || []; window.dataLayer.push({ event: 'generate_lead', form_name: 'puerta_a_puerta', asesor: ADV.n, user_data: { email: correo.toLowerCase() } }); } catch (e) {}
     try { if (typeof window.fbq === 'function') window.fbq('track', 'Lead', { content_name: 'Puerta a puerta', content_category: 'Envío China Venezuela', value: calc.has ? Math.round(calc.total) : 0, currency: 'USD' }); } catch (e) {}
     try { if (window.gtag && window.PAP.googleAdsId && window.PAP.googleAdsLabel) window.gtag('event', 'conversion', { send_to: window.PAP.googleAdsId + '/' + window.PAP.googleAdsLabel }); } catch (e) {}
@@ -1344,7 +1351,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     var wa = $('#waBtn'); wa.href = waLink(nm); wa.innerHTML = '<svg class="i"><use href="#i-wa"/></svg>Escribirle a ' + ADV.n;
     setTimeout(function () { card.classList.add('sent'); $('#qDone').focus({ preventScroll: true }); btn.disabled = false; }, 350);
   }
-  $('#waBtn').addEventListener('click', function () { try { if (typeof window.fbq === 'function') window.fbq('track', 'Contact', { content_name: 'Puerta a puerta' }); } catch (e) {} });
+  $('#waBtn').addEventListener('click', function () { if (LEAD_ID) guardar({ accion: 'whatsapp', id: LEAD_ID }); try { if (typeof window.fbq === 'function') window.fbq('track', 'Contact', { content_name: 'Puerta a puerta' }); } catch (e) {} });
 })();
 </script>
 </body>
