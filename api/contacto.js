@@ -7,7 +7,7 @@
 // Tocó WhatsApp:      POST { accion: 'whatsapp', id }
 
 // Dirección de la aplicación web de Apps Script que escribe en la hoja.
-const HOJA_URL = process.env.HOJA_CONTACTOS_URL || '';
+const HOJA_URL = process.env.HOJA_CONTACTOS_URL || 'https://script.google.com/macros/s/AKfycbxF_2QPpqUs-dXskdAjc5OLq4uuA9IuPAkccmcZPz6Zpx2B4SjtnHc1ieIx9ZjYbpcr/exec';
 
 const CAMPOS = ['servicio', 'detalle', 'asesor', 'telefono_asesor', 'productos', 'experiencia',
   'metros_cubicos', 'peso_kg', 'se_cobra', 'monto_aproximado',
